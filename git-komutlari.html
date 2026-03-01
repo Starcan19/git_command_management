@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Git Komut Terminali</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+            min-height: 100vh;
+            padding: 15px;
+            color: #c9d1d9;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px 20px;
+            background: #161b22;
+            border-radius: 10px;
+            border: 1px solid #30363d;
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            color: #58a6ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        header h1 i {
+            font-size: 1.8rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .current-path {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #0d1117;
+            padding: 8px 15px;
+            border-radius: 6px;
+            border: 1px solid #30363d;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            color: #7ee787;
+            max-width: 400px;
+            overflow: hidden;
+        }
+
+        .current-path i {
+            color: #f0883e;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 15px;
+            height: calc(100vh - 110px);
+        }
+
+        /* Sol Panel - Komutlar */
+        .left-panel {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            background: linear-gradient(90deg, #238636, #2ea043);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-header.purple {
+            background: linear-gradient(90deg, #8957e5, #a371f7);
+        }
+
+        .panel-header i {
+            font-size: 1.2rem;
+        }
+
+        .panel-header span {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .folder-bar {
+            background: #0d1117;
+            padding: 12px;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .folder-bar input[type="text"] {
+            flex: 1;
+            min-width: 150px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+        }
+
+        .folder-bar input[type="text"]:focus {
+            outline: none;
+            border-color: #58a6ff;
+        }
+
+        .folder-bar input[type="file"] {
+            display: none;
+        }
+
+        .btn {
+            border: none;
+            color: white;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-green { background: #238636; }
+        .btn-green:hover { background: #2ea043; }
+
+        .btn-blue { background: #1f6feb; }
+        .btn-blue:hover { background: #388bfd; }
+
+        .btn-orange { background: #d29922; color: #0d1117; }
+        .btn-orange:hover { background: #e3b341; }
+
+        .btn-purple { background: #8957e5; }
+        .btn-purple:hover { background: #a371f7; }
+
+        .category-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            padding: 10px;
+            background: #0d1117;
+            border-bottom: 1px solid #30363d;
+        }
+
+        .category-tab {
+            padding: 6px 12px;
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 20px;
+            color: #8b949e;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .category-tab:hover {
+            background: #30363d;
+            color: #c9d1d9;
+        }
+
+        .category-tab.active {
+            background: #388bfd;
+            color: white;
+            border-color: #388bfd;
+        }
+
+        .command-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .command-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .command-list::-webkit-scrollbar-track {
+            background: #0d1117;
+        }
+
+        .command-list::-webkit-scrollbar-thumb {
+            background: #30363d;
+            border-radius: 4px;
+        }
+
+        .command-section {
+            margin-bottom: 10px;
+        }
+
+        .command-section-title {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            appearance: none;
+            -webkit-appearance: none;
+            background: linear-gradient(180deg, #111a27, #0d1623);
+            color: #ffffff;
+            border: 1px solid #2a3b55;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .command-section-title:hover {
+            border-color: #3f5d87;
+            background: linear-gradient(180deg, #142033, #0f1b2b);
+        }
+
+        .tree-caret {
+            color: #79c0ff;
+            min-width: 12px;
+            font-size: 0.8rem;
+        }
+
+        .command-section-body {
+            margin-top: 6px;
+            margin-left: 10px;
+            padding-left: 12px;
+            border-left: 1px dashed #2a3b55;
+        }
+
+        .command-item {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid #21262d;
+        }
+
+        .command-item:hover {
+            background: #161b22;
+            border-color: #30363d;
+            transform: translateX(3px);
+        }
+
+        .command-item.selected {
+            background: #1f3a5f;
+            border-color: #58a6ff;
+        }
+
+        .command-item .cmd-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .command-item .cmd-text {
+            color: #7ee787;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .command-item .cmd-desc {
+            color: #d2d9e3;
+            font-size: 0.75rem;
+        }
+
+        .command-item .cmd-category {
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: #21262d;
+            color: #8b949e;
+        }
+
+        /* Sağ Panel - Terminal */
+        .right-panel {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .terminal-header {
+            background: #161b22;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #30363d;
+        }
+
+        .terminal-tabs {
+            display: flex;
+            gap: 5px;
+        }
+
+        .terminal-tab {
+            padding: 6px 16px;
+            background: #21262d;
+            border-radius: 6px 6px 0 0;
+            color: #8b949e;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .terminal-tab.active {
+            background: #0d1117;
+            color: #c9d1d9;
+        }
+
+        .terminal-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .terminal-action-btn {
+            background: transparent;
+            border: 1px solid #30363d;
+            color: #8b949e;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .terminal-action-btn:hover {
+            background: #21262d;
+            color: #c9d1d9;
+        }
+
+        .terminal-body {
+            flex: 1;
+            padding: 15px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            background: #0d1117;
+        }
+
+        .terminal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .terminal-body::-webkit-scrollbar-track {
+            background: #0d1117;
+        }
+
+        .terminal-body::-webkit-scrollbar-thumb {
+            background: #21262d;
+            border-radius: 4px;
+        }
+
+        .terminal-line {
+            margin-bottom: 4px;
+            line-height: 1.5;
+        }
+
+        .terminal-line .prompt {
+            color: #7ee787;
+        }
+
+        .terminal-line .command {
+            color: #79c0ff;
+        }
+
+        .terminal-line .output {
+            color: #c9d1d9;
+            white-space: pre-wrap;
+            padding-left: 0;
+        }
+
+        .terminal-line .error {
+            color: #f85149;
+        }
+
+        .terminal-line .success {
+            color: #7ee787;
+        }
+
+        .terminal-line .warning {
+            color: #d29922;
+        }
+
+        .terminal-line .info {
+            color: #8b949e;
+            font-style: italic;
+        }
+
+        .input-area {
+            background: #161b22;
+            padding: 12px 15px;
+            border-top: 1px solid #30363d;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-area .prompt-symbol {
+            color: #7ee787;
+            font-family: 'Consolas', monospace;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .input-area input {
+            flex: 1;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+            font-family: 'Consolas', monospace;
+            font-size: 0.95rem;
+            outline: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+        }
+
+        .input-area input:focus {
+            border-color: #58a6ff;
+        }
+
+        .input-area .run-btn {
+            background: linear-gradient(135deg, #238636, #2ea043);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .input-area .run-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .input-area .run-btn:disabled {
+            background: #21262d;
+            color: #484f58;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Parametre Modal */
+        .param-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .param-modal.show {
+            display: flex;
+        }
+
+        .param-modal-content {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 25px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .param-modal-content h3 {
+            color: #58a6ff;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .param-input-group {
+            margin-bottom: 15px;
+        }
+
+        .param-input-group label {
+            display: block;
+            color: #8b949e;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+
+        .param-input-group input,
+        .param-input-group textarea {
+            width: 100%;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9rem;
+        }
+
+        .param-input-group input:focus,
+        .param-input-group textarea:focus {
+            outline: none;
+            border-color: #58a6ff;
+        }
+
+        .param-modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1000px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .left-panel {
+                height: 45vh;
+            }
+
+            .right-panel {
+                height: 50vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fab fa-git-alt"></i> Git Komut Terminali</h1>
+            <div class="header-actions">
+                <div class="current-path" id="currentPathDisplay">
+                    <i class="fas fa-folder"></i>
+                    <span id="pathText">Klasör seçilmedi</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-layout">
+            <!-- Sol Panel - Komutlar -->
+            <div class="left-panel">
+                <div class="panel-header">
+                    <i class="fas fa-terminal"></i>
+                    <span>Git Komutları</span>
+                </div>
+
+                <div class="folder-bar">
+                    <input type="text" id="folderPath" placeholder="Klasör yolu girin... (örn: D:/projeler/site)">
+                    <button class="btn btn-green" onclick="changeDirectory()">
+                        <i class="fas fa-check"></i> Klasörü Kullan
+                    </button>
+                </div>
+
+                <div class="folder-bar" style="border-top:1px solid #30363d;">
+                    <input type="text" id="commandSearch" placeholder="Komut veya konu ara... (örn: push, commit, branch)">
+                </div>
+
+                <div class="command-list" id="commandList">
+                    <!-- Komutlar JS ile doldurulacak -->
+                </div>
+            </div>
+
+            <!-- Sağ Panel - Terminal -->
+            <div class="right-panel">
+                <div class="terminal-header">
+                    <div class="terminal-tabs">
+                        <div class="terminal-tab active">
+                            <i class="fas fa-terminal"></i> Terminal
+                        </div>
+                    </div>
+                    <div class="terminal-actions">
+                        <button class="terminal-action-btn" onclick="clearTerminal()">
+                            <i class="fas fa-trash"></i> Temizle
+                        </button>
+                        <button class="terminal-action-btn" onclick="checkGitStatus()">
+                            <i class="fas fa-info-circle"></i> Durum
+                        </button>
+                    </div>
+                </div>
+
+                <div class="terminal-body" id="terminalBody">
+                    <div class="terminal-line info">Git Terminal hazır. Klasör yolunu yazıp Klasörü Kullan deyin.</div>
+                </div>
+
+                <div class="input-area">
+                    <span class="prompt-symbol" id="promptSymbol">$</span>
+                    <input type="text" id="terminalInput" placeholder="Komut girin veya soldan seçin..." autofocus>
+                    <button class="run-btn" id="runBtn" onclick="runCommand()">
+                        <i class="fas fa-play"></i> Çalıştır
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Parametre Modal -->
+    <div class="param-modal" id="paramModal">
+        <div class="param-modal-content">
+            <h3><i class="fas fa-edit"></i> <span id="modalTitle">Parametre Girin</span></h3>
+            <div id="modalInputs">
+                <!-- Dinamik inputlar -->
+            </div>
+            <div class="param-modal-actions">
+                <button class="btn btn-orange" onclick="closeParamModal()">İptal</button>
+                <button class="btn btn-green" onclick="applyParams()">
+                    <i class="fas fa-check"></i> Uygula
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Git Komutları Veritabanı
+        const gitCommands = [
+            // Başlangıç
+            { cmd: "git init", desc: "Yeni Git repo başlat", category: "Başlangıç", hasParam: false },
+            { cmd: "git clone <url>", desc: "Repo klonla", category: "Başlangıç", hasParam: true, params: [{ name: "url", label: "Repo URL", placeholder: "https://github.com/kullanici/repo.git" }] },
+            { cmd: "git clone <url> <klasor>", desc: "Belirli klasöre klonla", category: "Başlangıç", hasParam: true, params: [{ name: "url", label: "Repo URL" }, { name: "klasor", label: "Klasör Adı" }] },
+            
+            // Durum
+            { cmd: "git status", desc: "Mevcut durumu göster", category: "Durum", hasParam: false },
+            { cmd: "git status -s", desc: "Kısa durum gösterimi", category: "Durum", hasParam: false },
+            { cmd: "git log", desc: "Commit geçmişi", category: "Durum", hasParam: false },
+            { cmd: "git log --oneline", desc: "Tek satır geçmiş", category: "Durum", hasParam: false },
+            { cmd: "git log --graph --oneline --all", desc: "Grafik geçmiş", category: "Durum", hasParam: false },
+            { cmd: "git log -n <sayi>", desc: "Son N commit", category: "Durum", hasParam: true, params: [{ name: "sayi", label: "Commit Sayısı", default: "5" }] },
+            { cmd: "git diff", desc: "Değişiklikleri göster", category: "Durum", hasParam: false },
+            { cmd: "git diff --staged", desc: "Staged değişiklikler", category: "Durum", hasParam: false },
+            { cmd: "git diff <dosya>", desc: "Dosya değişiklikleri", category: "Durum", hasParam: true, params: [{ name: "dosya", label: "Dosya Yolu" }] },
+            { cmd: "git show", desc: "Son commit detayı", category: "Durum", hasParam: false },
+            { cmd: "git show <commit>", desc: "Belirli commit detayı", category: "Durum", hasParam: true, params: [{ name: "commit", label: "Commit Hash" }] },
+            { cmd: "git blame <dosya>", desc: "Satır bazlı geçmiş", category: "Durum", hasParam: true, params: [{ name: "dosya", label: "Dosya Yolu" }] },
+            
+            // Ekleme
+            { cmd: "git add .", desc: "Tüm değişiklikleri ekle", category: "Ekleme", hasParam: false },
+            { cmd: "git add -A", desc: "Tümünü ekle (silinenler dahil)", category: "Ekleme", hasParam: false },
+            { cmd: "git add <dosya>", desc: "Belirli dosya ekle", category: "Ekleme", hasParam: true, params: [{ name: "dosya", label: "Dosya Yolu" }] },
+            { cmd: "git add *.ext", desc: "Uzantıya göre ekle", category: "Ekleme", hasParam: true, params: [{ name: "ext", label: "Dosya Uzantısı", default: "js" }] },
+            { cmd: "git add -p", desc: "Parçalı ekleme (interactive)", category: "Ekleme", hasParam: false },
+            
+            // Commit
+            { cmd: "git commit -m \"<mesaj>\"", desc: "Commit yap", category: "Commit", hasParam: true, params: [{ name: "mesaj", label: "Commit Mesajı", type: "textarea" }] },
+            { cmd: "git commit -am \"<mesaj>\"", desc: "Add + Commit birleşik", category: "Commit", hasParam: true, params: [{ name: "mesaj", label: "Commit Mesajı", type: "textarea" }] },
+            { cmd: "git commit --amend -m \"<mesaj>\"", desc: "Son commit'i düzelt", category: "Commit", hasParam: true, params: [{ name: "mesaj", label: "Yeni Mesaj", type: "textarea" }] },
+            { cmd: "git commit --amend --no-edit", desc: "Mesajı değiştirmeden düzelt", category: "Commit", hasParam: false },
+            
+            // Branch
+            { cmd: "git branch", desc: "Branch'leri listele", category: "Branch", hasParam: false },
+            { cmd: "git branch -a", desc: "Tüm branch'ler (remote dahil)", category: "Branch", hasParam: false },
+            { cmd: "git branch <isim>", desc: "Yeni branch oluştur", category: "Branch", hasParam: true, params: [{ name: "isim", label: "Branch Adı" }] },
+            { cmd: "git branch -d <isim>", desc: "Branch sil", category: "Branch", hasParam: true, params: [{ name: "isim", label: "Silinecek Branch" }] },
+            { cmd: "git branch -D <isim>", desc: "Zorla branch sil", category: "Branch", hasParam: true, params: [{ name: "isim", label: "Silinecek Branch" }] },
+            { cmd: "git branch -m <eski> <yeni>", desc: "Branch yeniden adlandır", category: "Branch", hasParam: true, params: [{ name: "eski", label: "Eski Ad" }, { name: "yeni", label: "Yeni Ad" }] },
+            { cmd: "git checkout <branch>", desc: "Branch'e geç", category: "Branch", hasParam: true, params: [{ name: "branch", label: "Branch Adı" }] },
+            { cmd: "git checkout -b <isim>", desc: "Yeni branch oluştur ve geç", category: "Branch", hasParam: true, params: [{ name: "isim", label: "Yeni Branch Adı" }] },
+            { cmd: "git switch <branch>", desc: "Branch'e geç (yeni)", category: "Branch", hasParam: true, params: [{ name: "branch", label: "Branch Adı" }] },
+            { cmd: "git switch -c <isim>", desc: "Yeni branch oluştur ve geç", category: "Branch", hasParam: true, params: [{ name: "isim", label: "Yeni Branch Adı" }] },
+            { cmd: "git merge <branch>", desc: "Branch'i birleştir", category: "Branch", hasParam: true, params: [{ name: "branch", label: "Birleştirilecek Branch" }] },
+            { cmd: "git merge --abort", desc: "Birleştirmeyi iptal et", category: "Branch", hasParam: false },
+            
+            // Remote
+            { cmd: "git remote -v", desc: "Remote repo'ları göster", category: "Remote", hasParam: false },
+            { cmd: "git remote add origin <url>", desc: "Remote repo ekle", category: "Remote", hasParam: true, params: [{ name: "url", label: "Repo URL" }] },
+            { cmd: "git remote remove <isim>", desc: "Remote repo kaldır", category: "Remote", hasParam: true, params: [{ name: "isim", label: "Remote Adı", default: "origin" }] },
+            { cmd: "git remote set-url origin <url>", desc: "Remote URL değiştir", category: "Remote", hasParam: true, params: [{ name: "url", label: "Yeni URL" }] },
+            
+            // Push/Pull
+            { cmd: "git push", desc: "Değişiklikleri gönder", category: "Push/Pull", hasParam: false },
+            { cmd: "git push -u origin <branch>", desc: "İlk push (upstream)", category: "Push/Pull", hasParam: true, params: [{ name: "branch", label: "Branch Adı", default: "main" }] },
+            { cmd: "git push --force", desc: "Zorla push (dikkat!)", category: "Push/Pull", hasParam: false },
+            { cmd: "git push --all", desc: "Tüm branch'leri push", category: "Push/Pull", hasParam: false },
+            { cmd: "git pull", desc: "Değişiklikleri çek", category: "Push/Pull", hasParam: false },
+            { cmd: "git pull origin <branch>", desc: "Belirli branch'ten çek", category: "Push/Pull", hasParam: true, params: [{ name: "branch", label: "Branch Adı" }] },
+            { cmd: "git fetch", desc: "Değişiklikleri indir (merge yok)", category: "Push/Pull", hasParam: false },
+            { cmd: "git fetch --all", desc: "Tüm remote'ları fetch", category: "Push/Pull", hasParam: false },
+            
+            // Geri Alma
+            { cmd: "git reset HEAD <dosya>", desc: "Dosyayı unstage yap", category: "Geri Alma", hasParam: true, params: [{ name: "dosya", label: "Dosya Yolu" }] },
+            { cmd: "git reset HEAD", desc: "Tüm staging'i iptal et", category: "Geri Alma", hasParam: false },
+            { cmd: "git reset --soft HEAD~1", desc: "Son commit'i geri al (staged)", category: "Geri Alma", hasParam: false },
+            { cmd: "git reset --mixed HEAD~1", desc: "Son commit'i geri al (unstaged)", category: "Geri Alma", hasParam: false },
+            { cmd: "git reset --hard HEAD~1", desc: "Son commit'i tamamen sil", category: "Geri Alma", hasParam: false },
+            { cmd: "git reset --hard <commit>", desc: "Belirli commit'e dön", category: "Geri Alma", hasParam: true, params: [{ name: "commit", label: "Commit Hash" }] },
+            { cmd: "git revert <commit>", desc: "Commit'i tersine çevir", category: "Geri Alma", hasParam: true, params: [{ name: "commit", label: "Commit Hash" }] },
+            { cmd: "git checkout -- <dosya>", desc: "Dosyayı son commit'e döndür", category: "Geri Alma", hasParam: true, params: [{ name: "dosya", label: "Dosya Yolu" }] },
+            { cmd: "git restore <dosya>", desc: "Dosyayı restore et", category: "Geri Alma", hasParam: true, params: [{ name: "dosya", label: "Dosya Yolu" }] },
+            { cmd: "git restore --staged <dosya>", desc: "Staged dosyayı unstage", category: "Geri Alma", hasParam: true, params: [{ name: "dosya", label: "Dosya Yolu" }] },
+            
+            // Stash
+            { cmd: "git stash", desc: "Değişiklikleri sakla", category: "Stash", hasParam: false },
+            { cmd: "git stash save \"<mesaj>\"", desc: "Mesajlı stash", category: "Stash", hasParam: true, params: [{ name: "mesaj", label: "Stash Mesajı" }] },
+            { cmd: "git stash list", desc: "Stash listesi", category: "Stash", hasParam: false },
+            { cmd: "git stash pop", desc: "Son stash'i uygula ve sil", category: "Stash", hasParam: false },
+            { cmd: "git stash apply", desc: "Son stash'i uygula (silme)", category: "Stash", hasParam: false },
+            { cmd: "git stash apply stash@{<n>}", desc: "Belirli stash'i uygula", category: "Stash", hasParam: true, params: [{ name: "n", label: "Stash No", default: "0" }] },
+            { cmd: "git stash drop", desc: "Son stash'i sil", category: "Stash", hasParam: false },
+            { cmd: "git stash clear", desc: "Tüm stash'leri sil", category: "Stash", hasParam: false },
+            
+            // Tag
+            { cmd: "git tag", desc: "Tag'leri listele", category: "Tag", hasParam: false },
+            { cmd: "git tag <isim>", desc: "Tag oluştur", category: "Tag", hasParam: true, params: [{ name: "isim", label: "Tag Adı", placeholder: "v1.0.0" }] },
+            { cmd: "git tag -a <isim> -m \"<mesaj>\"", desc: "Açıklamalı tag", category: "Tag", hasParam: true, params: [{ name: "isim", label: "Tag Adı" }, { name: "mesaj", label: "Açıklama" }] },
+            { cmd: "git tag -d <isim>", desc: "Tag sil", category: "Tag", hasParam: true, params: [{ name: "isim", label: "Silinecek Tag" }] },
+            { cmd: "git push origin --tags", desc: "Tüm tag'leri push", category: "Tag", hasParam: false },
+            { cmd: "git push origin <tag>", desc: "Belirli tag'i push", category: "Tag", hasParam: true, params: [{ name: "tag", label: "Tag Adı" }] },
+            
+            // Temizlik
+            { cmd: "git clean -n", desc: "Silinecek dosyaları göster (dry-run)", category: "Temizlik", hasParam: false },
+            { cmd: "git clean -f", desc: "İzlenmeyen dosyaları sil", category: "Temizlik", hasParam: false },
+            { cmd: "git clean -fd", desc: "İzlenmeyen dosya ve klasörleri sil", category: "Temizlik", hasParam: false },
+            { cmd: "git gc", desc: "Garbage collection", category: "Temizlik", hasParam: false },
+            { cmd: "git gc --aggressive", desc: "Agresif temizlik", category: "Temizlik", hasParam: false },
+            
+            // Diğer
+            { cmd: "git config --list", desc: "Tüm ayarları göster", category: "Diğer", hasParam: false },
+            { cmd: "git config user.name", desc: "Kullanıcı adını göster", category: "Diğer", hasParam: false },
+            { cmd: "git config user.email", desc: "Email'i göster", category: "Diğer", hasParam: false },
+            { cmd: "git config --global user.name \"<isim>\"", desc: "Global kullanıcı adı", category: "Diğer", hasParam: true, params: [{ name: "isim", label: "Kullanıcı Adı" }] },
+            { cmd: "git config --global user.email \"<email>\"", desc: "Global email", category: "Diğer", hasParam: true, params: [{ name: "email", label: "Email Adresi" }] },
+            { cmd: "git version", desc: "Git versiyonu", category: "Diğer", hasParam: false },
+            { cmd: "git help <komut>", desc: "Komut yardımı", category: "Diğer", hasParam: true, params: [{ name: "komut", label: "Komut", default: "commit" }] },
+        ];
+
+        // Değişkenler
+        let currentCwd = "";
+        let selectedCommand = null;
+        let selectedCommandData = null;
+        let visibleCommands = [];
+
+        // DOM Elementleri
+        const folderPathInput = document.getElementById('folderPath');
+        const commandListEl = document.getElementById('commandList');
+        const terminalBody = document.getElementById('terminalBody');
+        const terminalInput = document.getElementById('terminalInput');
+        const runBtn = document.getElementById('runBtn');
+        const pathText = document.getElementById('pathText');
+        const commandSearch = document.getElementById('commandSearch');
+        const paramModal = document.getElementById('paramModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalInputs = document.getElementById('modalInputs');
+
+        const categoryOrder = [
+            "Başlangıç",
+            "Durum",
+            "Ekleme",
+            "Commit",
+            "Push/Pull",
+            "Branch",
+            "Remote",
+            "Geri Alma",
+            "Stash",
+            "Tag",
+            "Temizlik",
+            "Diğer"
+        ];
+
+        const categoryLabels = {
+            "Başlangıç": "1) İlk Kurulum",
+            "Durum": "2) Durum Kontrol",
+            "Ekleme": "3) Kaydetme - Add",
+            "Commit": "4) Kaydetme - Commit",
+            "Push/Pull": "5) Repoya Gönderme / Güncelleme Çekme",
+            "Branch": "6) Branch İşlemleri",
+            "Remote": "7) Uzak Repo İşlemleri",
+            "Geri Alma": "8) Geri Alma / Düzeltme",
+            "Stash": "9) Stash İşlemleri",
+            "Tag": "10) Tag İşlemleri",
+            "Temizlik": "11) Temizlik",
+            "Diğer": "12) Diğer"
+        };
+
+        const collapsedCategories = Object.fromEntries(categoryOrder.map(category => [category, true]));
+
+        function toggleCategory(category) {
+            collapsedCategories[category] = !collapsedCategories[category];
+            renderCommands();
+        }
+
+        // Komutları render et (ağaç görünümü, varsayılan kapalı)
+        function renderCommands() {
+            const query = (commandSearch?.value || '').trim().toLowerCase();
+            const filtered = gitCommands.filter(item => {
+                if (!query) return true;
+                return item.cmd.toLowerCase().includes(query)
+                    || item.desc.toLowerCase().includes(query)
+                    || item.category.toLowerCase().includes(query);
+            });
+
+            const grouped = new Map(categoryOrder.map(c => [c, []]));
+            filtered.forEach(item => {
+                if (!grouped.has(item.category)) grouped.set(item.category, []);
+                grouped.get(item.category).push(item);
+            });
+
+            visibleCommands = [];
+            let html = '';
+
+            [...grouped.keys()].forEach(category => {
+                const items = grouped.get(category);
+                if (!items || items.length === 0) return;
+
+                items.sort((a, b) => a.cmd.localeCompare(b.cmd, 'tr', { sensitivity: 'base' }));
+
+                const isCollapsed = query ? false : (collapsedCategories[category] ?? true);
+                const caret = isCollapsed ? '▶' : '▼';
+
+                html += `
+                    <div class="command-section">
+                        <button class="command-section-title" type="button" data-category="${category}">
+                            <span class="tree-caret">${caret}</span>
+                            <span>${categoryLabels[category] || category}</span>
+                        </button>
+                        <div class="command-section-body" style="display:${isCollapsed ? 'none' : 'block'};">
+                `;
+
+                items.forEach(item => {
+                    const index = visibleCommands.push(item) - 1;
+                    html += `
+                        <div class="command-item" data-index="${index}">
+                            <div class="cmd-header">
+                                <span class="cmd-text">${item.cmd}</span>
+                                <span class="cmd-category">${item.category}</span>
+                            </div>
+                            <div class="cmd-desc">${item.desc}</div>
+                        </div>
+                    `;
+                });
+
+                html += `</div></div>`;
+            });
+
+            if (visibleCommands.length === 0) {
+                commandListEl.innerHTML = '<div class="terminal-line info">Komut bulunamadı.</div>';
+                return;
+            }
+
+            commandListEl.innerHTML = html;
+
+            commandListEl.querySelectorAll('.command-section-title').forEach(titleBtn => {
+                titleBtn.addEventListener('click', () => toggleCategory(titleBtn.dataset.category));
+            });
+
+            commandListEl.querySelectorAll('.command-item').forEach(item => {
+                item.addEventListener('click', () => handleCommandClick(parseInt(item.dataset.index)));
+            });
+        }
+
+        // Komut tıklama
+        function handleCommandClick(index) {
+            document.querySelectorAll('.command-item').forEach(el => el.classList.remove('selected'));
+            commandListEl.querySelectorAll('.command-item').forEach(el => {
+                if (parseInt(el.dataset.index) === index) el.classList.add('selected');
+            });
+
+            const cmdData = visibleCommands[index];
+            selectedCommandData = cmdData;
+
+            if (cmdData.hasParam) {
+                showParamModal(cmdData);
+            } else {
+                terminalInput.value = cmdData.cmd;
+                terminalInput.focus();
+            }
+        }
+
+        // Parametre modal göster
+        function showParamModal(cmdData) {
+            modalTitle.textContent = cmdData.desc;
+            
+            modalInputs.innerHTML = cmdData.params.map((p, i) => `
+                <div class="param-input-group">
+                    <label>${p.label}</label>
+                    ${p.type === 'textarea' 
+                        ? `<textarea id="param_${i}" rows="3" placeholder="${p.placeholder || ''}">${p.default || ''}</textarea>`
+                        : `<input type="text" id="param_${i}" value="${p.default || ''}" placeholder="${p.placeholder || ''}">`
+                    }
+                </div>
+            `).join('');
+
+            paramModal.classList.add('show');
+            setTimeout(() => modalInputs.querySelector('input, textarea')?.focus(), 100);
+        }
+
+        // Parametre modal kapat
+        function closeParamModal() {
+            paramModal.classList.remove('show');
+        }
+
+        // Parametreleri uygula
+        function applyParams() {
+            let cmd = selectedCommandData.cmd;
+            
+            selectedCommandData.params.forEach((p, i) => {
+                const input = document.getElementById(`param_${i}`);
+                const value = input.value.trim() || p.default || '';
+                const placeholder = p.placeholder ? `<${p.name}>` : `<${p.name}>`;
+                cmd = cmd.replace(placeholder, value);
+            });
+
+            terminalInput.value = cmd;
+            closeParamModal();
+            terminalInput.focus();
+        }
+
+        // Dizin değiştir
+        async function changeDirectory(customPath) {
+            const pathValue = (customPath || folderPathInput.value || '').trim();
+            if (!pathValue) {
+                addToTerminal('Lütfen klasör yolu girin!', 'error');
+                return;
+            }
+
+            try {
+                const result = await executeCommand('cd "' + pathValue + '" && cd', { path: pathValue });
+                currentCwd = result.cwd;
+                pathText.textContent = currentCwd.length > 40 ? '...' + currentCwd.slice(-37) : currentCwd;
+                addToTerminal(`Dizin değiştirildi: ${currentCwd}`, 'success');
+            } catch (e) {
+                addToTerminal(`Hata: ${e.message || 'Dizin değiştirilemedi'}`, 'error');
+            }
+        }
+
+        // Komut çalıştır
+        async function runCommand() {
+            const cmd = terminalInput.value.trim();
+            if (!cmd) return;
+
+            runBtn.disabled = true;
+            addToTerminal(`$ ${cmd}`, 'command');
+
+            try {
+                const result = await executeCommand(cmd, { path: currentCwd });
+                if (result.output) {
+                    addToTerminal(result.output, 'output');
+                }
+            } catch (e) {
+                addToTerminal(e.message || 'Komut çalıştırılamadı', 'error');
+            }
+
+            terminalInput.value = '';
+            runBtn.disabled = false;
+            terminalInput.focus();
+        }
+
+        // Terminale ekle
+        function addToTerminal(text, type = 'output') {
+            const line = document.createElement('div');
+            line.className = `terminal-line ${type}`;
+            line.textContent = text;
+            terminalBody.appendChild(line);
+            terminalBody.scrollTop = terminalBody.scrollHeight;
+        }
+
+        // Terminal temizle
+        function clearTerminal() {
+            terminalBody.innerHTML = '<div class="terminal-line info">Terminal temizlendi.</div>';
+        }
+
+        // Git durum kontrol
+        async function checkGitStatus() {
+            if (!currentCwd) {
+                addToTerminal('Önce bir klasör seçin!', 'warning');
+                return;
+            }
+            terminalInput.value = 'git status';
+            await runCommand();
+        }
+
+        // Komut çalıştır (API)
+        function executeCommand(cmd, options = {}) {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', '/execute');
+                xhr.setRequestHeader('Content-Type', 'application/json');
+                
+                xhr.onload = () => {
+                    if (xhr.status === 200) {
+                        const result = JSON.parse(xhr.responseText);
+                        if (result.error && !result.output) {
+                            reject({ message: result.error });
+                        } else {
+                            resolve(result);
+                        }
+                    } else {
+                        reject({ message: 'Sunucu hatası' });
+                    }
+                };
+                
+                xhr.onerror = () => reject({ message: 'Bağlantı hatası' });
+                
+                xhr.send(JSON.stringify({
+                    command: cmd,
+                    cwd: options.path || ''
+                }));
+            });
+        }
+
+        // Enter tuşu
+        terminalInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') runCommand();
+        });
+
+        // ESC tuşu (modal kapat)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeParamModal();
+        });
+
+        // Başlat
+        function init() {
+            renderCommands();
+            commandSearch.addEventListener('input', renderCommands);
+            addToTerminal('Git Terminal hazır. Klasör yolunu yazıp "Klasörü Kullan" deyin.', 'info');
+            addToTerminal(`Sunucu: ${window.location.origin}`, 'info');
+        }
+
+        init();
+    </script>
+</body>
+</html>
